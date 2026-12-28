@@ -1,0 +1,167 @@
+﻿<UserControl x:Class="biblioteca.Views.ShellPages.MembersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:shellpages="clr-namespace:biblioteca.ViewModel.ShellPages"
+             d:DataContext="{d:DesignInstance Type=shellpages:MembersViewModel}"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800">
+
+    <Grid>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="20,0">
+                <TextBlock Text="{DynamicResource str_members}" Style="{StaticResource TitleMain}" />
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+
+                <Grid Grid.Row="0" Height="100">
+                    <UniformGrid Columns="4">
+                        <UniformGrid.Resources>
+                            <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                <Setter Property="Margin" Value="8"/>
+                                <Setter Property="Padding" Value="8"/>
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </UniformGrid.Resources>
+                        <Border></Border>
+                        <Border></Border>
+                        <Border></Border>
+                        <Border></Border>
+                    </UniformGrid>
+
+                </Grid>
+
+                <!-- Barra de cima -->
+                <DockPanel Grid.Row="1" Margin="10">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Adicionar" Command="{Binding AddMemberCommand}" Style="{StaticResource ActionButton}"/>
+                        <Button Content="Editar" Command="{Binding EditMemberCommand}" Style="{StaticResource ActionButton}" Margin="8,0,0,0"/>
+                        <Button Command="{Binding ToggleActiveCommand}" Margin="8,0,0,0">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ActionButton}">
+                                    <Setter Property="Content" Value="{DynamicResource str_deactivate}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedMember.Active}" Value="False">
+                                            <Setter Property="Content" Value="{DynamicResource str_activate}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedMember}" Value="{x:Null}">
+                                            <Setter Property="IsEnabled" Value="False"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                    <CheckBox DockPanel.Dock="Right" Content="Mostrar desativados"
+                              IsChecked="{Binding ShowInactive}" Style="{StaticResource Checkbox}"
+                              VerticalAlignment="Center" Margin="12,0,12,0"/>
+                    <hc:SearchBar Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                  Width="320" HorizontalAlignment="Left" Style="{StaticResource InputSearch}"
+                                  Command="{Binding SearchCommand}"/>
+                </DockPanel>
+
+                <!-- Mensagem da página -->
+                <!--<TextBlock Grid.Row="1" Text="{Binding PageMessage}" Foreground="#B3261E"
+                Margin="0,0,0,8" TextWrapping="Wrap"/>-->
+
+                <!-- Lista -->
+                <DataGrid Grid.Row="2"
+                          ItemsSource="{Binding Members}"
+                          SelectedItem="{Binding SelectedMember}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          Style="{StaticResource AppDataGrid}"
+                          EnableRowVirtualization="True"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                          ScrollViewer.CanContentScroll="True"
+                          Padding="0"
+                          CanUserAddRows="False" Margin="10">
+                    <DataGrid.Resources>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Template" Value="{StaticResource MeuScrollViewer}"/>
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nome" Binding="{Binding Name}" Width="2*"/>
+                        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="2*"/>
+                        <DataGridTextColumn Header="Telefone" Binding="{Binding Phone}" Width="1*"/>
+                        <DataGridCheckBoxColumn Header="Ativo" Binding="{Binding Active, Mode=OneWay}" Width="*" ElementStyle="{StaticResource Checkbox}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+        </Grid>
+        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="20" Padding="16,10" CornerRadius="8" MaxWidth="360"
+                Background="{DynamicResource SurfaceError}"
+                Opacity="0" IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <TranslateTransform Y="20"/>
+            </Border.RenderTransform>
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsToastVisible}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.25"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.25"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="20" Duration="0:0:0.25"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding PageMessage}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextError}"/>
+        </Border>
+        <!-- Formulário -->
+        <Grid Grid.RowSpan="3" Background="#80000000"
+              Visibility="{Binding IsFormOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Width="380" Padding="20" Background="White" CornerRadius="8"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Nome"/>
+                    <TextBox Text="{Binding EditingMember.Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                    <TextBlock Text="Email"/>
+                    <TextBox Text="{Binding EditingMember.Email, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                    <TextBlock Text="Telefone"/>
+                    <TextBox Text="{Binding EditingMember.Phone, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#B3261E" TextWrapping="Wrap"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Cancelar" Command="{Binding CancelCommand}"/>
+                        <Button Content="Guardar" Command="{Binding SaveCommand}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

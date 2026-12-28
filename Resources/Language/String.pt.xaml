@@ -1,0 +1,82 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Login -->
+    <system:String x:Key="str_welcome">Bem-vindo</system:String>
+    <system:String x:Key="str_email">Email</system:String>
+    <system:String x:Key="str_password">Palavra-passe</system:String>
+    <system:String x:Key="str_login">Entrar</system:String>
+    <system:String x:Key="str_invalid_credentials">Email ou palavra-passe incorretos.</system:String>
+    <system:String x:Key="str_empty_fields">Preenche o email e a palavra-passe.</system:String>
+    <system:String x:Key="str_connection_failed">Não foi possível ligar à base de dados.</system:String>
+    <system:String x:Key="str_retry">Tentar novamente</system:String>
+
+    <!-- Navegação -->
+    <system:String x:Key="str_dashboard">Painel</system:String>
+    <system:String x:Key="str_books">Livros</system:String>
+    <system:String x:Key="str_members">Membros</system:String>
+    <system:String x:Key="str_loans">Empréstimos</system:String>
+    <system:String x:Key="str_reservations">Reservas</system:String>
+    <system:String x:Key="str_settings">Definições</system:String>
+
+    <!-- Ações gerais -->
+    <system:String x:Key="str_search">Pesquisar</system:String>
+    <system:String x:Key="str_add">Adicionar</system:String>
+    <system:String x:Key="str_edit">Editar</system:String>
+    <system:String x:Key="str_save">Guardar</system:String>
+    <system:String x:Key="str_cancel">Cancelar</system:String>
+    <system:String x:Key="str_activate">Ativar</system:String>
+    <system:String x:Key="str_deactivate">Desativar</system:String>
+    <system:String x:Key="str_show_inactive">Mostrar desativados</system:String>
+    <system:String x:Key="str_active">Ativo</system:String>
+
+    <!-- Livros -->
+    <system:String x:Key="str_title">Título</system:String>
+    <system:String x:Key="str_author">Autor</system:String>
+    <system:String x:Key="str_category">Categoria</system:String>
+    <system:String x:Key="str_edition">Edição</system:String>
+    <system:String x:Key="str_volume">Volume</system:String>
+    <system:String x:Key="str_isbn">ISBN</system:String>
+    <system:String x:Key="str_published_at">Data de publicação</system:String>
+    <system:String x:Key="str_copies">Exemplares</system:String>
+    <system:String x:Key="str_available">Disponíveis</system:String>
+    <system:String x:Key="str_add_book">Adicionar livro</system:String>
+    <system:String x:Key="str_edit_book">Editar livro</system:String>
+    <system:String x:Key="str_active_titles">Títulos ativos</system:String>
+    <system:String x:Key="str_inactive_titles">Títulos inativos</system:String>
+    <system:String x:Key="str_available_titles">Títulos disponíveis</system:String>
+    <system:String x:Key="str_borrowed_copies">Exemplares emprestados</system:String>
+    <system:String x:Key="str_borrowed">Exemplares</system:String>
+    <system:String x:Key="str_total_titles">Total de títulos</system:String>
+
+    <!-- Membros -->
+    <system:String x:Key="str_name">Nome</system:String>
+    <system:String x:Key="str_phone">Telefone</system:String>
+    <system:String x:Key="str_add_member">Adicionar membro</system:String>
+    <system:String x:Key="str_edit_member">Editar membro</system:String>
+
+    <!-- Empréstimos -->
+    <system:String x:Key="str_book">Livro</system:String>
+    <system:String x:Key="str_member">Membro</system:String>
+    <system:String x:Key="str_loaned_at">Emprestado em</system:String>
+    <system:String x:Key="str_due_at">Devolver até</system:String>
+    <system:String x:Key="str_returned_at">Devolvido em</system:String>
+    <system:String x:Key="str_new_loan">Novo empréstimo</system:String>
+    <system:String x:Key="str_return">Devolver</system:String>
+    <system:String x:Key="str_show_open_only">Só por devolver</system:String>
+
+    <!-- Mensagens de validação e erro -->
+    <system:String x:Key="str_err_title_required">O título é obrigatório.</system:String>
+    <system:String x:Key="str_err_author_required">O autor é obrigatório.</system:String>
+    <system:String x:Key="str_err_isbn_required">O ISBN é obrigatório.</system:String>
+    <system:String x:Key="str_err_isbn_duplicate">Já existe um livro com este ISBN.</system:String>
+    <system:String x:Key="str_err_copies_min">Tem de haver pelo menos 1 exemplar.</system:String>
+    <system:String x:Key="str_err_copies_loaned">Há mais exemplares emprestados do que o número indicado.</system:String>
+    <system:String x:Key="str_err_deactivate_loans">Não é possível desativar: há empréstimos por devolver.</system:String>
+    <system:String x:Key="str_err_book_unavailable">Não há exemplares disponíveis deste livro.</system:String>
+    <system:String x:Key="str_err_member_inactive">Este membro está desativado.</system:String>
+    <system:String x:Key="str_no_results">Sem resultados.</system:String>
+    <system:String x:Key="str_">_</system:String>
+
+</ResourceDictionary>

@@ -1,0 +1,170 @@
+﻿<UserControl x:Class="biblioteca.Views.ShellPages.LoansView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:shellpages="clr-namespace:biblioteca.ViewModel.ShellPages"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             d:DataContext="{d:DesignInstance Type=shellpages:LoansViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800">
+
+    <Grid>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="20,0">
+                <TextBlock Text="{DynamicResource str_loans}" Style="{StaticResource TitleMain}" />
+            </Grid>
+            <Grid Grid.Row="1" Margin="10">
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Height="100">
+                    <UniformGrid Columns="4">
+                        <UniformGrid.Resources>
+                            <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                <Setter Property="Margin" Value="8"/>
+                                <Setter Property="Padding" Value="8"/>
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </UniformGrid.Resources>
+                        <Border></Border>
+                        <Border></Border>
+                        <Border></Border>
+                        <Border></Border>
+                    </UniformGrid>
+
+                </Grid>
+
+                <!-- Barra de cima -->
+                <DockPanel Grid.Row="1" Margin="10">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="{DynamicResource str_new_loan}" Command="{Binding NewLoanCommand}" Style="{StaticResource ActionButton}"/>
+                        <Button Content="{DynamicResource str_return}" Command="{Binding ReturnLoanCommand}" Style="{StaticResource ActionButton}"  Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <CheckBox DockPanel.Dock="Right" Content="{DynamicResource str_show_open_only}"
+                              IsChecked="{Binding ShowReturned}" Style="{StaticResource Checkbox}"
+                              VerticalAlignment="Center" Margin="12,0,12,0"/>
+                    <CheckBox Content="Só atrasados" Style="{StaticResource Checkbox}"
+                              VerticalAlignment="Center" Margin="12,0,0,0"
+                              DockPanel.Dock="Right"
+                              IsChecked="{Binding OnlyOverdue}"/>
+
+                    <hc:SearchBar Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                  Width="320" HorizontalAlignment="Left" Style="{StaticResource InputSearch}"
+                                  Command="{Binding SearchCommand}"/>
+                </DockPanel>
+
+                <!-- Lista -->
+                <DataGrid Grid.Row="2"
+                          ItemsSource="{Binding Loans}"
+                          SelectedItem="{Binding SelectedLoan}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          Style="{StaticResource AppDataGrid}"
+                          EnableRowVirtualization="True"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                          ScrollViewer.CanContentScroll="True"
+                          Padding="0"
+                          CanUserAddRows="False" Margin="10">
+                    <DataGrid.Resources>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Template" Value="{StaticResource MeuScrollViewer}"/>
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource AppDataGridRow}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextError}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Livro" Binding="{Binding BookTitle}" Width="2*"/>
+                        <DataGridTextColumn Header="Membro" Binding="{Binding MemberName}" Width="1*"/>
+                        <DataGridTextColumn Header="Emprestado em"
+                                            Binding="{Binding LoanedAt, StringFormat=dd/MM/yyyy}" Width="*"/>
+                        <DataGridTextColumn Header="Devolução prevista"
+                                            Binding="{Binding DueAt, StringFormat=dd/MM/yyyy}" Width="*"/>
+                        <DataGridTextColumn Header="Devolvido em"
+                                            Binding="{Binding ReturnedAt, StringFormat=dd/MM/yyyy}" Width="*"/>
+                        <DataGridTextColumn Header="Estado" Binding="{Binding StatusText}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+        <!-- Formulário de novo empréstimo -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="20" Padding="16,10" CornerRadius="8" MaxWidth="360"
+                Background="{DynamicResource SurfaceError}"
+                Opacity="0" IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <TranslateTransform Y="20"/>
+            </Border.RenderTransform>
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsToastVisible}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.25"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.25"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="20" Duration="0:0:0.25"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding PageMessage}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextError}"/>
+        </Border>
+        <Grid Visibility="{Binding IsFormOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Width="380" Padding="20" Background="White" CornerRadius="8"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Livro (só aparecem os disponíveis)"/>
+                    <ComboBox ItemsSource="{Binding AvailableBooks}"
+                              SelectedItem="{Binding FormBook}"
+                              DisplayMemberPath="Title" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="Membro"/>
+                    <ComboBox ItemsSource="{Binding ActiveMembers}"
+                              SelectedItem="{Binding FormMember}"
+                              DisplayMemberPath="Name" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="Prazo (dias)"/>
+                    <TextBox Text="{Binding Days, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#B3261E" TextWrapping="Wrap"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Cancelar" Command="{Binding CancelFormCommand}"/>
+                        <Button Content="Registar" Command="{Binding SaveLoanCommand}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

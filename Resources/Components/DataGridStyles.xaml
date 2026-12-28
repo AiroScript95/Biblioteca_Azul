@@ -1,0 +1,81 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:hc="https://handyorg.github.io/handycontrol">
+
+    <!-- Estilos com nome: só se aplicam onde os usares.
+    Uso:  <DataGrid Style="{StaticResource AppDataGrid}" ... />
+    O AppDataGrid já liga sozinho os outros três (cabeçalho, linha, célula). -->
+
+    <FontFamily x:Key="FonteUI">/Resources/Fonts/#Figtree, /Resources/Fonts/#Zen Kaku Gothic New, Segoe UI</FontFamily>
+    <FontFamily x:Key="FonteUILight">/Resources/Fonts/#Figtree Light, /Resources/Fonts/#Zen Kaku Gothic New Light, Segoe UI</FontFamily>
+    <FontFamily x:Key="FonteUIMedium">/Resources/Fonts/#Figtree Medium, /Resources/Fonts/#Zen Kaku Gothic New Medium, Segoe UI</FontFamily>
+    <FontFamily x:Key="FonteUISemiBold">/Resources/Fonts/#Figtree SemiBold, /Resources/Fonts/#Zen Kaku Gothic New, Segoe UI</FontFamily>
+    <FontFamily x:Key="FonteUIBlack">/Resources/Fonts/#Figtree Black, /Resources/Fonts/#Zen Kaku Gothic New Black, Segoe UI</FontFamily>
+
+    <!-- Cabeçalho das colunas -->
+    <Style x:Key="AppDataGridHeader" TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FonteUISemiBold}"/>
+        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+
+    <!-- Linha: hover e seleção -->
+    <Style x:Key="AppDataGridRow" TargetType="DataGridRow">
+        <Setter Property="MinHeight" Value="42"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ListHoverBrush}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ListSelectedBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Célula: transparente para a cor da linha aparecer -->
+    <Style x:Key="AppDataGridCell" TargetType="DataGridCell">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- O DataGrid: é este que usas nas Views -->
+    <Style x:Key="AppDataGrid" TargetType="DataGrid">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FonteUI}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="GridLinesVisibility" Value="None"/>
+        <Setter Property="HeadersVisibility" Value="Column"/>
+        <Setter Property="RowHeaderWidth" Value="0"/>
+        <Setter Property="RowBackground" Value="Transparent"/>
+        <Setter Property="AlternationCount" Value="2"/>
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource SurfaceAltBrush}"/>
+        <Setter Property="ColumnHeaderStyle" Value="{StaticResource AppDataGridHeader}"/>
+        <Setter Property="RowStyle" Value="{StaticResource AppDataGridRow}"/>
+        <Setter Property="CellStyle" Value="{StaticResource AppDataGridCell}"/>
+    </Style>
+</ResourceDictionary>
