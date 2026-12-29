@@ -2,9 +2,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using System;
-
 namespace biblioteca.Services
 {
+    public enum LoanFilter { Open, Overdue, Returned, All }
+
     public class ConnectionDatabaseService
     {
         private readonly SettingsService settingsService;
@@ -30,7 +31,6 @@ namespace biblioteca.Services
                 active BOOLEAN NOT NULL DEFAULT TRUE,
                 created_at TIMESTAMPTZ  NOT NULL DEFAULT now()
             );";
-
             string _tabelaBooks = @"CREATE TABLE IF NOT EXISTS books (
                 id         INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                 title      VARCHAR(200) NOT NULL,
@@ -45,7 +45,6 @@ namespace biblioteca.Services
                 created_at TIMESTAMPTZ  NOT NULL DEFAULT now()
             );
             CREATE UNIQUE INDEX IF NOT EXISTS ux_books_isbn ON books (isbn) WHERE isbn <> '';";
-
             string _tabelaMembers = @"CREATE TABLE IF NOT EXISTS members (
                 id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                 name   VARCHAR(100) NOT NULL,
@@ -71,8 +70,16 @@ namespace biblioteca.Services
     status      VARCHAR(20) NOT NULL DEFAULT 'pendente'
                 CHECK (status IN ('pendente', 'cumprida', 'cancelada'))
 );";
+            string _tabelaThemes = @"
+CREATE TABLE IF NOT EXISTS themes (
+    id   SERIAL PRIMARY KEY,
+    name TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_themes_name ON themes (lower(name));
 
-            string[] comandos = { _tabelaUsers, _tabelaBooks, _tabelaMembers, _tabelaLoans, _tabelaReservations };
+ALTER TABLE books ADD COLUMN IF NOT EXISTS theme_id INTEGER REFERENCES themes(id);";
+
+            string[] comandos = { _tabelaUsers, _tabelaBooks, _tabelaMembers, _tabelaLoans, _tabelaReservations,_tabelaThemes };
 
             using var conn = new NpgsqlConnection(_connectionString);
             await conn.OpenAsync();
@@ -151,19 +158,20 @@ namespace biblioteca.Services
             await conn.OpenAsync();
 
             const string sql = @"
-    SELECT b.id, b.title, b.author, b.category, b.edition, b.volume, b.isbn,
-           b.published_at, b.copies, b.active,
-           (b.copies - COUNT(l.id) FILTER (WHERE l.returned_at IS NULL))::int AS available_copies
-    FROM books b
-    LEFT JOIN loans l ON l.book_id = b.id
-    WHERE (@onlyActive = FALSE OR b.active = TRUE)
-           AND (@search = ''
-           OR b.title ILIKE @like
-           OR b.author ILIKE @like
-           OR b.isbn ILIKE @like
-           OR b.category ILIKE @like)
-    GROUP BY b.id
-    ORDER BY b.title;";
+SELECT b.id, b.title, b.author, b.theme_id, COALESCE(t.name, ''),
+       b.edition, b.volume, b.isbn, b.published_at, b.copies, b.active,
+       (b.copies - COUNT(l.id) FILTER (WHERE l.returned_at IS NULL))::int
+FROM books b
+LEFT JOIN themes t ON t.id = b.theme_id
+LEFT JOIN loans l ON l.book_id = b.id
+WHERE (@onlyActive = FALSE OR b.active = TRUE)
+  AND (@search = ''
+       OR b.title ILIKE @like
+       OR b.author ILIKE @like
+       OR b.isbn ILIKE @like
+       OR t.name ILIKE @like)
+GROUP BY b.id, t.name
+ORDER BY b.title;";
 
             await using var cmd = new NpgsqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("onlyActive", onlyActive);
@@ -177,14 +185,15 @@ namespace biblioteca.Services
                     ID = reader.GetInt32(0),
                     Title = reader.GetString(1),
                     Author = reader.GetString(2),
-                    Category = reader.GetString(3),
-                    Edition = reader.GetInt32(4),
-                    Volume = reader.GetInt32(5),
-                    Isbn = reader.GetString(6),
-                    PublishedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
-                    Copies = reader.GetInt32(8),
-                    Active = reader.GetBoolean(9),
-                    AvailableCopies = reader.GetInt32(10)
+                    ThemeID = reader.IsDBNull(3) ? null : reader.GetInt32(3),
+                    ThemeName = reader.GetString(4),
+                    Edition = reader.GetInt32(5),
+                    Volume = reader.GetInt32(6),
+                    Isbn = reader.GetString(7),
+                    PublishedAt = reader.IsDBNull(8) ? null : reader.GetDateTime(8),
+                    Copies = reader.GetInt32(9),
+                    Active = reader.GetBoolean(10),
+                    AvailableCopies = reader.GetInt32(11)
                 });
             }
 
@@ -196,13 +205,13 @@ namespace biblioteca.Services
             await using var conn = new NpgsqlConnection(_connectionString);
             await conn.OpenAsync();
 
-            const string sql = @"INSERT INTO books (title, author, category, edition, volume, isbn, published_at,copies)
-                                VALUES (@title, @author, @category, @edition, @volume, @isbn, @published,@copies);";
+            const string sql = @"INSERT INTO books (title, author, theme_id, edition, volume, isbn, published_at, copies)
+                         VALUES (@title, @author, @theme, @edition, @volume, @isbn, @published, @copies);";
 
             await using var cmd = new NpgsqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("title", book.Title.Trim());
             cmd.Parameters.AddWithValue("author", book.Author.Trim());
-            cmd.Parameters.AddWithValue("category", book.Category.Trim());
+            cmd.Parameters.AddWithValue("theme", (object?)book.ThemeID ?? DBNull.Value);
             cmd.Parameters.AddWithValue("edition", book.Edition);
             cmd.Parameters.AddWithValue("volume", book.Volume);
             cmd.Parameters.AddWithValue("isbn", book.Isbn.Trim());
@@ -217,19 +226,19 @@ namespace biblioteca.Services
             await conn.OpenAsync();
 
             const string sql = @"
-        UPDATE books
-        SET title = @title, author = @author, category = @category,
-            edition = @edition, volume = @volume, isbn = @isbn,
-            published_at = @published, copies = @copies
-        WHERE id = @id
-          AND @copies >= (SELECT COUNT(*) FROM loans
-                          WHERE book_id = @id AND returned_at IS NULL);";
+UPDATE books
+SET title = @title, author = @author, theme_id = @theme,
+    edition = @edition, volume = @volume, isbn = @isbn,
+    published_at = @published, copies = @copies
+WHERE id = @id
+  AND @copies >= (SELECT COUNT(*) FROM loans
+                  WHERE book_id = @id AND returned_at IS NULL);";
 
             await using var cmd = new NpgsqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("id", book.ID);
             cmd.Parameters.AddWithValue("title", book.Title.Trim());
             cmd.Parameters.AddWithValue("author", book.Author.Trim());
-            cmd.Parameters.AddWithValue("category", book.Category.Trim());
+            cmd.Parameters.AddWithValue("theme", (object?)book.ThemeID ?? DBNull.Value);
             cmd.Parameters.AddWithValue("edition", book.Edition);
             cmd.Parameters.AddWithValue("volume", book.Volume);
             cmd.Parameters.AddWithValue("isbn", book.Isbn.Trim());
@@ -237,6 +246,35 @@ namespace biblioteca.Services
             cmd.Parameters.AddWithValue("copies", book.Copies);
 
             return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+
+        public async Task<List<Theme>> GetThemes()
+        {
+            var themes = new List<Theme>();
+
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync();
+
+            await using var cmd = new NpgsqlCommand("SELECT id, name FROM themes ORDER BY name;", conn);
+            await using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync()) {
+                themes.Add(new Theme { ID = reader.GetInt32(0), Name = reader.GetString(1) });
+            }
+
+            return themes;
+        }
+
+        public async Task<bool> CreateTheme(string name)
+        {
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync();
+
+            const string sql = "INSERT INTO themes (name) VALUES (@name) ON CONFLICT DO NOTHING;";
+
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("name", name.Trim());
+
+            return await cmd.ExecuteNonQueryAsync() > 0;  // false = já existe
         }
 
         public async Task<bool> SetBookActive(int id, bool active)
@@ -258,6 +296,29 @@ namespace biblioteca.Services
             return await cmd.ExecuteNonQueryAsync() > 0;
         }
 
+        public async Task<(int Active, int Inactive, int Available, int Borrowed, int TotalCopies)> GetBookCounts()
+        {
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync();
+
+            const string sql = @"
+        SELECT COUNT(*) FILTER (WHERE b.active)::int,
+               COUNT(*) FILTER (WHERE NOT b.active)::int,
+               COUNT(*) FILTER (WHERE b.active AND b.copies > COALESCE(o.total, 0))::int,
+               COALESCE(SUM(o.total), 0)::int,
+               COALESCE(SUM(b.copies) FILTER (WHERE b.active), 0)::int
+        FROM books b
+        LEFT JOIN (SELECT book_id, COUNT(*) AS total
+                   FROM loans
+                   WHERE returned_at IS NULL
+                   GROUP BY book_id) o ON o.book_id = b.id;";
+
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var reader = await cmd.ExecuteReaderAsync();
+            await reader.ReadAsync();
+
+            return (reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3), reader.GetInt32(4));
+        }
         //——————————————————————————Members——————————————————————————//
 
         public async Task<List<Member>> GetMembers(string? search = null, bool onlyActive = true)
@@ -296,29 +357,6 @@ namespace biblioteca.Services
             }
 
             return members;
-        }
-
-        public async Task<(int Active, int Inactive, int Available, int Borrowed)> GetBookCounts()
-        {
-            await using var conn = new NpgsqlConnection(_connectionString);
-            await conn.OpenAsync();
-
-            const string sql = @"
-        SELECT COUNT(*) FILTER (WHERE b.active)::int,
-               COUNT(*) FILTER (WHERE NOT b.active)::int,
-               COUNT(*) FILTER (WHERE b.active AND b.copies > COALESCE(o.total, 0))::int,
-               COALESCE(SUM(o.total), 0)::int
-        FROM books b
-        LEFT JOIN (SELECT book_id, COUNT(*) AS total
-                   FROM loans
-                   WHERE returned_at IS NULL
-                   GROUP BY book_id) o ON o.book_id = b.id;";
-
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync();
-            await reader.ReadAsync();
-
-            return (reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3));
         }
 
         public async Task CreateMember(Member member)
@@ -394,7 +432,7 @@ namespace biblioteca.Services
 
         //——————————————————————————Loans——————————————————————————//
 
-        public async Task<List<Loan>> GetLoans(string? search = null, bool onlyOpen = true, bool onlyOverdue = false)
+        public async Task<List<Loan>> GetLoans(string? search = null, LoanFilter filter = LoanFilter.Open)
         {
             var loans = new List<Loan>();
             var term = search?.Trim() ?? "";
@@ -408,16 +446,14 @@ namespace biblioteca.Services
         FROM loans l
         JOIN books b   ON b.id = l.book_id
         JOIN members m ON m.id = l.member_id
-        WHERE (@onlyOpen = FALSE OR l.returned_at IS NULL)
-          AND (@onlyOverdue = FALSE OR (l.returned_at IS NULL AND l.due_at < now()))
-          AND (@search = ''
-               OR b.title ILIKE @like
-               OR m.name  ILIKE @like)
+      WHERE (@filter = 3
+    OR (@filter = 0 AND l.returned_at IS NULL)
+    OR (@filter = 1 AND l.returned_at IS NULL AND l.due_at < now())
+    OR (@filter = 2 AND l.returned_at IS NOT NULL))
         ORDER BY l.loaned_at DESC;";
 
             await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("onlyOpen", onlyOpen);
-            cmd.Parameters.AddWithValue("onlyOverdue", onlyOverdue);
+            cmd.Parameters.AddWithValue("filter", (int)filter);
             cmd.Parameters.AddWithValue("search", term);
             cmd.Parameters.AddWithValue("like", $"%{term}%");
 
@@ -542,7 +578,7 @@ namespace biblioteca.Services
             return ok;
         }
 
-        public async Task<(int Open, int Overdue, int Returned)> GetLoanCounts()
+        public async Task<(int Open, int Overdue, int Returned, int DueSoon)> GetLoanCounts()
         {
             await using var conn = new NpgsqlConnection(_connectionString);
             await conn.OpenAsync();
@@ -550,14 +586,17 @@ namespace biblioteca.Services
             const string sql = @"
         SELECT COUNT(*) FILTER (WHERE returned_at IS NULL)::int,
                COUNT(*) FILTER (WHERE returned_at IS NULL AND due_at < now())::int,
-               COUNT(*) FILTER (WHERE returned_at IS NOT NULL)::int
+               COUNT(*) FILTER (WHERE returned_at IS NOT NULL)::int,
+               COUNT(*) FILTER (WHERE returned_at IS NULL
+                                  AND due_at >= now()
+                                  AND due_at < now() + interval '3 days')::int
         FROM loans;";
 
             await using var cmd = new NpgsqlCommand(sql, conn);
             await using var reader = await cmd.ExecuteReaderAsync();
             await reader.ReadAsync();
 
-            return (reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2));
+            return (reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3));
         }
 
     }

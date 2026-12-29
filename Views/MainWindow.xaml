@@ -9,7 +9,7 @@
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
         FontFamily="{DynamicResource FonteUI}"
-        Title="MainWindow" MinHeight="600" Height="700" Width="1200" MinWidth="1100">
+        Title="MainWindow" MinHeight="600" Height="700" Width="1200" MinWidth="1050">
     <Window.Resources>
         <DataTemplate DataType="{x:Type viewmodel:LoadingViewModel}">
             <views:LoadingScreen />

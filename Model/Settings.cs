@@ -29,6 +29,6 @@ namespace biblioteca.Model
             get; set;
         }
         public string ConnectionOnline { get; set; } = @"";
-        public string ConnectionOffline { get; set; } = @"Host=localhost;Port=5432;Database=biblioteca;Username=postgres;Password=********";
+        public string ConnectionOffline { get; set; } = @"Host=localhost;Port=5432;Database=biblioteca;Username=postgres;Password=******";
     }
 }

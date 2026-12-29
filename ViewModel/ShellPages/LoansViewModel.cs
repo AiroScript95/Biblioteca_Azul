@@ -1,4 +1,5 @@
 ﻿using biblioteca.Model;
+using biblioteca.Helpers;
 using biblioteca.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,6 +8,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using static biblioteca.Services.ConnectionDatabaseService;
 
 namespace biblioteca.ViewModel.ShellPages
 {
@@ -23,9 +25,9 @@ namespace biblioteca.ViewModel.ShellPages
 
         [ObservableProperty] private bool _isToastVisible;
         [ObservableProperty] private string _searchText = string.Empty;
-        [ObservableProperty] private bool _showReturned;
-        [ObservableProperty] private Loan? _selectedLoan;
-        [ObservableProperty] private bool _onlyOverdue;
+        [ObservableProperty] private Loan? _selectedLoan; 
+        [ObservableProperty] private int _filterIndex;
+
 
         [ObservableProperty] private bool _isFormOpen;
         [ObservableProperty] private Book? _formBook;
@@ -33,11 +35,34 @@ namespace biblioteca.ViewModel.ShellPages
         [ObservableProperty] private int _days = 14;
         [ObservableProperty] private string _errorMessage = string.Empty;
         [ObservableProperty] private string _pageMessage = string.Empty;
-        [ObservableProperty] private int _openLoansCount;
-        [ObservableProperty] private int _overdueLoansCount;
-        [ObservableProperty] private int _returnedLoansCount;
-        [ObservableProperty] private int _totalLoansCount;
 
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(OpenPercent))]
+        private int _openLoansCount;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(OverduePercent))]
+        private int _overdueLoansCount;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ReturnedPercent))]
+        private int _returnedLoansCount;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(DueSoonPercent))]
+        private int _dueSoonLoansCount;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(OpenPercent))]
+        [NotifyPropertyChangedFor(nameof(OverduePercent))]
+        [NotifyPropertyChangedFor(nameof(ReturnedPercent))]
+        [NotifyPropertyChangedFor(nameof(DueSoonPercent))]
+        private int _totalLoansCount;
+
+        public int OpenPercent => Utils.Percent(OpenLoansCount, TotalLoansCount);
+        public int OverduePercent => Utils.Percent(OverdueLoansCount, TotalLoansCount);
+        public int ReturnedPercent => Utils.Percent(ReturnedLoansCount, TotalLoansCount);
+        public int DueSoonPercent => Utils.Percent(DueSoonLoansCount, TotalLoansCount);
 
         public LoansViewModel(ShellViewModel shell)
         {
@@ -46,15 +71,6 @@ namespace biblioteca.ViewModel.ShellPages
             _ = LoadLoans();
         }
 
-        partial void OnShowReturnedChanged(bool value)
-        {
-            _ = LoadLoans();
-        }
-
-        partial void OnOnlyOverdueChanged(bool value)
-        {
-            _ = LoadLoans();
-        }
 
         // AJUSTA esta linha ao teu SessionService (nome da propriedade do utilizador com sessão)
         private static int GetCurrentUserId()
@@ -62,11 +78,16 @@ namespace biblioteca.ViewModel.ShellPages
             return App.ServiceProvider.GetRequiredService<SessionService>().CurrentUser!.Id;
         }
 
+        partial void OnFilterIndexChanged(int value)
+        {
+            _ = LoadLoans();
+        }
+
         private async Task LoadLoans()
         {
             try {
-                var loans = await connection.GetLoans(SearchText, ShowReturned,OnlyOverdue);
-                (OpenLoansCount, OverdueLoansCount, ReturnedLoansCount) = await connection.GetLoanCounts();
+                var loans = await connection.GetLoans(SearchText, (LoanFilter)FilterIndex);
+                (OpenLoansCount, OverdueLoansCount, ReturnedLoansCount, DueSoonLoansCount) = await connection.GetLoanCounts();
                 TotalLoansCount = OpenLoansCount + ReturnedLoansCount;
 
                 Loans.Clear();

@@ -37,23 +37,6 @@
                         </Style>
                     </StackPanel.Resources>
 
-                    <Button  Content="{icons:PhosphorIcons Kind=MagnifyingGlass}"
-                            WindowChrome.IsHitTestVisibleInChrome="True"/>
-
-                    <Button WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Grid>
-                            <icons:PackIconPhosphorIcons Kind="BellSimpleFill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <Border Width="8" Height="8" HorizontalAlignment="Right"
-                                    VerticalAlignment="Top" Margin="0"
-                                    Background="{DynamicResource WarningBrush}" CornerRadius="90"/>
-                        </Grid>
-                    </Button>
-
-                    <Button  Content="{icons:PhosphorIcons Kind=GearSix}"
-                            WindowChrome.IsHitTestVisibleInChrome="True"/>
-
-                    <Border Height="25" VerticalAlignment="Center" Margin="4,0" Width="2" Background="{DynamicResource DividerBrush}"/>
-
                     <!-- 最小化 -->
                     <Button x:Name="MinimizeButton"
                             FontFamily="Segoe MDL2 Assets" Content="&#xE921;"

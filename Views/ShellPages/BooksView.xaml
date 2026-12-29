@@ -38,81 +38,104 @@
                         <Border>
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="2*"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid Grid.Column="0">
-                                    <hc:CircleProgressBar Value="{Binding ActiveBooksCount}" Minimum="0" Maximum="{Binding TotalBooksCount}"
-                                                          ShowText="False" Width="50" Height="50" Foreground="{DynamicResource TextSecondaryBrush}"
-                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Grid>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                                    <TextBlock Text="{Binding ActiveBooksCount}" FontSize="28" FontWeight="Bold"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <hc:CircleProgressBar Grid.Column="0" Width="56" Height="56" Minimum="0"
+                                                      Value="{Binding ActivePercent,Mode=OneWay}"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      Maximum="100"
+                                                      ShowText="True" FontSize="12"
+                                                      Text="{Binding ActivePercent, StringFormat={}{0}%}"
+                                                      Background="{DynamicResource TextDisabledBrush}"
+                                                      VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding ActiveBooksCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"/>
+                                        <Run Text="{Binding TotalBooksCount, Mode=OneWay, StringFormat=/{0}}" FontSize="14"/>
+                                    </TextBlock>
                                     <TextBlock Text="{DynamicResource str_active_titles}" FontSize="12"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
                         <Border>
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="2*"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid Grid.Column="0">
-                                    <hc:CircleProgressBar Value="{Binding InactiveBooksCount}" Minimum="0" Maximum="{Binding TotalBooksCount}"
-                                                          ShowText="False" Width="50" Height="50" Foreground="{DynamicResource TextSecondaryBrush}"
-                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Grid>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                                    <TextBlock Text="{Binding InactiveBooksCount}" FontSize="28" FontWeight="Bold"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <hc:CircleProgressBar Grid.Column="0" Width="56" Height="56" Minimum="0"
+                                                      Value="{Binding InactivePercent,Mode=OneWay}"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      Maximum="100"
+                                                      ShowText="True" FontSize="12"
+                                                      Background="{DynamicResource TextDisabledBrush}"
+                                                      Text="{Binding InactivePercent, StringFormat={}{0}%}"
+                                                      VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding InactiveBooksCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"/>
+                                        <Run Text="{Binding TotalBooksCount, Mode=OneWay, StringFormat=/{0}}" FontSize="14"/>
+                                    </TextBlock>
                                     <TextBlock Text="{DynamicResource str_inactive_titles}" FontSize="12"
-                                               Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
                         <Border>
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="2*"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid Grid.Column="0">
-                                    <hc:CircleProgressBar Value="{Binding AvailableBooksCount}" Minimum="0" Maximum="{Binding TotalBooksCount}"
-                                                          ShowText="False" Width="50" Height="50" Foreground="{DynamicResource TextSecondaryBrush}"
-                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Grid>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                                    <TextBlock Text="{Binding AvailableBooksCount}" FontSize="28" FontWeight="Bold"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <hc:CircleProgressBar Grid.Column="0" Width="56" Height="56" Minimum="0"
+                                                      Value="{Binding AvailablePercent,Mode=OneWay}"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      Maximum="100"
+                                                      ShowText="True" FontSize="12"
+                                                      Background="{DynamicResource TextDisabledBrush}"
+                                                      Text="{Binding AvailablePercent, StringFormat={}{0}%}"
+                                                      VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding AvailableBooksCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"/>
+                                        <Run Text="{Binding ActiveBooksCount, Mode=OneWay, StringFormat=/{0}}" FontSize="14"/>
+                                    </TextBlock>
                                     <TextBlock Text="{DynamicResource str_available_titles}" FontSize="12"
-                                               Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
                         <Border>
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="2*"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid Grid.Column="0">
-                                    <hc:CircleProgressBar Value="{Binding BorrowedBooksCount}" Minimum="0" Maximum="{Binding TotalBooksCount}"
-                                                          ShowText="False" Width="50" Height="50" Foreground="{DynamicResource TextSecondaryBrush}"
-                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Grid>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                                    <TextBlock Text="{Binding BorrowedBooksCount}" FontSize="28" FontWeight="Bold"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <hc:CircleProgressBar Grid.Column="0" Width="56" Height="56" Minimum="0"
+                                                      Value="{Binding BorrowedPercent,Mode=OneWay}"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      Maximum="100"
+                                                      ShowText="True" FontSize="12"
+                                                      Background="{DynamicResource TextDisabledBrush}"
+                                                      Text="{Binding BorrowedPercent, StringFormat={}{0}%}"
+                                                      VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding BorrowedBooksCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"/>
+                                        <Run Text="{Binding TotalCopiesCount, Mode=OneWay, StringFormat=/{0}}" FontSize="14"/>
+                                    </TextBlock>
                                     <TextBlock Text="{DynamicResource str_borrowed_copies}" FontSize="12"
-                                               Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
                     </UniformGrid>
-
                 </Grid>
 
                 <!-- Barra de cima -->
@@ -179,7 +202,7 @@
                                             ElementStyle="{StaticResource CelulaTrim}"/>
                         <DataGridTextColumn Header="{DynamicResource str_author}" Binding="{Binding Author}" Width="2*"
                                             ElementStyle="{StaticResource CelulaTrim}"/>
-                        <DataGridTextColumn Header="{DynamicResource str_category}" Binding="{Binding Category}" Width="1.5*"
+                        <DataGridTextColumn Header="{DynamicResource str_category}" Binding="{Binding ThemeName}" Width="1.5*"
                                             ElementStyle="{StaticResource CelulaTrim}"/>
                         <DataGridTextColumn Header="{DynamicResource str_edition}" Binding="{Binding Edition}" Width="*"
                                             ElementStyle="{StaticResource CelulaTrim}"/>
@@ -252,9 +275,10 @@
                                      Style="{StaticResource InputBox}" />
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource str_category}" Style="{StaticResource Title12}" Margin="0,8" />
-                            <TextBox Text="{Binding EditingBook.Category, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource InputBox}" />
+                            <TextBox Text="{Binding ThemeSearch, UpdateSourceTrigger=PropertyChanged}"/>
+                            <ListBox ItemsSource="{Binding Themes}" DisplayMemberPath="Name"
+                                     SelectedItem="{Binding SelectedTheme}"
+                                     Height="140"/>
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="{DynamicResource str_edition}" Style="{StaticResource Title12}" Margin="0,8" />

@@ -35,12 +35,111 @@
                                 <Setter Property="CornerRadius" Value="8"/>
                             </Style>
                         </UniformGrid.Resources>
-                        <Border></Border>
-                        <Border></Border>
-                        <Border></Border>
-                        <Border></Border>
-                    </UniformGrid>
 
+                        <!-- Por devolver -->
+                        <Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <hc:CircleProgressBar Width="56" Height="56" Minimum="0" Maximum="100"
+                                                      Value="{Binding OpenPercent, Mode=OneWay}"
+                                                      ShowText="True" FontSize="12"
+                                                      Text="{Binding OpenPercent, StringFormat={}{0}%}"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      Background="{DynamicResource TextDisabledBrush}"
+                                                      VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding OpenLoansCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"/>
+                                        <Run Text="{Binding TotalLoansCount, Mode=OneWay, StringFormat=/{0}}" FontSize="14"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{DynamicResource str_open_loans}" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Devolvidos -->
+                        <Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <hc:CircleProgressBar Width="56" Height="56" Minimum="0" Maximum="100"
+                                                      Value="{Binding ReturnedPercent, Mode=OneWay}"
+                                                      ShowText="True" FontSize="12"
+                                                      Text="{Binding ReturnedPercent, StringFormat={}{0}%}"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      Background="{DynamicResource TextDisabledBrush}"
+                                                      VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding ReturnedLoansCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"/>
+                                        <Run Text="{Binding TotalLoansCount, Mode=OneWay, StringFormat=/{0}}" FontSize="14"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{DynamicResource str_returned_loans}" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Em atraso -->
+                        <Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <hc:CircleProgressBar Width="56" Height="56" Minimum="0" Maximum="100"
+                                                      Value="{Binding OverduePercent, Mode=OneWay}"
+                                                      ShowText="True" FontSize="12"
+                                                      Text="{Binding OverduePercent, StringFormat={}{0}%}"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      Background="{DynamicResource TextDisabledBrush}"
+                                                      VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding OverdueLoansCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"/>
+                                        <Run Text="{Binding TotalLoansCount, Mode=OneWay, StringFormat=/{0}}" FontSize="14"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{DynamicResource str_overdue_loans}" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- A terminar o prazo -->
+                        <Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <hc:CircleProgressBar Width="56" Height="56" Minimum="0" Maximum="100"
+                                                      Value="{Binding DueSoonPercent, Mode=OneWay}"
+                                                      ShowText="True" FontSize="12"
+                                                      Text="{Binding DueSoonPercent, StringFormat={}{0}%}"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      Background="{DynamicResource TextDisabledBrush}"
+                                                      VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <TextBlock Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding DueSoonLoansCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"/>
+                                        <Run Text="{Binding TotalLoansCount, Mode=OneWay, StringFormat=/{0}}" FontSize="14"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{DynamicResource str_due_soon_loans}" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </UniformGrid>
                 </Grid>
 
                 <!-- Barra de cima -->
@@ -49,13 +148,13 @@
                         <Button Content="{DynamicResource str_new_loan}" Command="{Binding NewLoanCommand}" Style="{StaticResource ActionButton}"/>
                         <Button Content="{DynamicResource str_return}" Command="{Binding ReturnLoanCommand}" Style="{StaticResource ActionButton}"  Margin="8,0,0,0"/>
                     </StackPanel>
-                    <CheckBox DockPanel.Dock="Right" Content="{DynamicResource str_show_open_only}"
-                              IsChecked="{Binding ShowReturned}" Style="{StaticResource Checkbox}"
-                              VerticalAlignment="Center" Margin="12,0,12,0"/>
-                    <CheckBox Content="Só atrasados" Style="{StaticResource Checkbox}"
-                              VerticalAlignment="Center" Margin="12,0,0,0"
-                              DockPanel.Dock="Right"
-                              IsChecked="{Binding OnlyOverdue}"/>
+                    <ComboBox SelectedIndex="{Binding FilterIndex}" DockPanel.Dock="Right"
+                              Width="150" VerticalAlignment="Center" Margin="12,0,12,0">
+                        <ComboBoxItem Content="Por devolver"/>
+                        <ComboBoxItem Content="Atrasados"/>
+                        <ComboBoxItem Content="Devolvidos"/>
+                        <ComboBoxItem Content="Todos"/>
+                    </ComboBox>
 
                     <hc:SearchBar Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                   Width="320" HorizontalAlignment="Left" Style="{StaticResource InputSearch}"

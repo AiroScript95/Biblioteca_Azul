@@ -747,28 +747,10 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource ComboBoxExtend}">
-        <Setter Property="Padding" Value="16,0" />
-        <Setter Property="Height" Value="35" />
-        <Setter Property="MinWidth" Value="150" />
-        <Setter Property="FontFamily" Value="{DynamicResource FonteUIMedium}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="hc:BorderElement.CornerRadius" Value="8" />
-        <Setter Property="Background" Value="{DynamicResource ButtonSurfaceBrush}" />
-        <Style.Triggers>
-            <Trigger Property="IsDropDownOpen" Value="True">
-                <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
-                <Setter Property="BorderThickness" Value="2" />
-            </Trigger>
-            <Trigger Property="IsMouseOver" Value="True"></Trigger>
-        </Style.Triggers>
-    </Style>
 
-    <Style TargetType="{x:Type ComboBoxItem}" BasedOn="{StaticResource ClockListBoxItemStyle}">
-        <Setter Property="Foreground" Value="DimGray" />
-        <Setter Property="Padding" Value="16,0" />
+    <Style x:Key="ComboBoxItemCustom"  TargetType="ComboBoxItem" BasedOn="{StaticResource ClockListBoxItemStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        <Setter Property="Padding" Value="16,10" />
         <Setter Property="Width" Value="Auto" />
         <Setter Property="Height" Value="Auto" />
         <Setter Property="FontSize" Value="12" />
@@ -782,6 +764,30 @@
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource ButtonSurfaceHoverBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource ComboBoxExtend}">
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="Height" Value="35" />
+        <Setter Property="MinWidth" Value="150" />
+        <Setter Property="FontFamily" Value="{DynamicResource FonteUIMedium}" />
+        <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="hc:BorderElement.CornerRadius" Value="8" />
+        <Setter Property="Background" Value="{DynamicResource SidebarPressedBrush}" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemCustom}" />
+        <Style.Triggers>
+            <Trigger Property="IsDropDownOpen" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+            </Trigger>
+            <Trigger Property="IsFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
             </Trigger>
         </Style.Triggers>
     </Style>

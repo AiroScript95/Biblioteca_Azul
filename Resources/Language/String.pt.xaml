@@ -65,6 +65,10 @@
     <system:String x:Key="str_new_loan">Novo empréstimo</system:String>
     <system:String x:Key="str_return">Devolver</system:String>
     <system:String x:Key="str_show_open_only">Só por devolver</system:String>
+    <system:String x:Key="str_open_loans">Por devolver</system:String>
+    <system:String x:Key="str_overdue_loans">Atrasados</system:String>
+    <system:String x:Key="str_due_soon_loans">A vencer</system:String>
+    <system:String x:Key="str_returned_loans">Devolvidos</system:String>
 
     <!-- Mensagens de validação e erro -->
     <system:String x:Key="str_err_title_required">O título é obrigatório.</system:String>
